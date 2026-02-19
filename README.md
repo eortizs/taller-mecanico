@@ -1,35 +1,42 @@
 # 🔧 Taller Mecánico Bot
 
-Sistema de gestión para talleres mecánicos con integración WhatsApp e IA.
+Sistema de gestión para talleres mecánicos con integración WhatsApp e IA via OpenRouter.
 
 ## Características
 
 - 📱 **WhatsApp**: Comunicación directa con clientes vía WhatsApp
-- 🤖 **IA Opcional**: Respuestas inteligentes con GPT-4o Mini
+- 🤖 **IA Opcional**: Respuestas inteligentes con múltiples modelos via OpenRouter
 - 📅 **Citas**: Agendamiento de servicios
 - 🔧 **Estados**: Seguimiento de reparaciones
 - 💰 **Cotizaciones**: Solicitudes con fotos
 - 🖼️ **Imágenes**: Recepción de fotos para diagnóstico
 - 💾 **SQLite**: Base de datos embebida, sin configuración
 
+## ¿Por qué OpenRouter?
+
+- **Una sola API key** para acceder a múltiples modelos (OpenAI, Google, Anthropic, Meta...)
+- **Cambio de modelo sin cambiar código** - solo cambia el nombre en config
+- **Mejor pricing** en algunos casos
+- **No vendor lock-in** - fácil migración
+
 ## Requisitos
 
 - Go 1.21 o superior
 - SQLite3
 - Una cuenta de WhatsApp (para escanear QR)
-- (Opcional) API Key de OpenAI para funciones de IA
+- (Opcional) API Key de OpenRouter para funciones de IA
 
-## Instación Rápida
+## Instalación Rápida
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/tuuser/taller-mecanico/main/install.sh | bash
+curl -sSL https://raw.githubusercontent.com/eortizs/taller-mecanico/main/install.sh | bash
 ```
 
 O manualmente:
 
 ```bash
 # 1. Clonar
-git clone https://github.com/tuuser/taller-mecanico.git
+git clone https://github.com/eortizs/taller-mecanico.git
 cd taller-mecanico
 
 # 2. Instalar dependencias
@@ -51,16 +58,26 @@ go build -o taller-bot ./cmd/taller-bot
 Crear archivo `.env`:
 
 ```env
-# Opcional: OpenAI para funciones de IA
-OPENAI_API_KEY=sk-tu-api-key-aqui
+# OpenRouter API Key (obtén en https://openrouter.ai/keys)
+OPENROUTER_API_KEY=sk-or-v1-tu-api-key-aqui
 
-# Opcional: Whitelist de números (separados por coma)
+# Opcional: Modelo a usar (default: openai/gpt-4o-mini)
+# LLM_MODEL=google/gemini-flash-1.5  # Muy económico
+# LLM_MODEL=meta-llama/llama-3.1-70b-instruct
+
+# Opcional: Whitelist de números
 WHATSAPP_WHITELIST=5215512345678,5215598765432
 
-# Configuración
 APP_NAME="Taller El Buen Servicio"
-APP_TIMEZONE="America/Mexico_City"
 ```
+
+### Obtener API Key de OpenRouter
+
+1. Ve a https://openrouter.ai
+2. Crea una cuenta (puedes usar GitHub)
+3. Ve a "Keys" en el dashboard
+4. Crea una nueva API key
+5. Copia la key (empieza con `sk-or-v1-`)
 
 ## Uso
 
@@ -80,28 +97,37 @@ Los clientes pueden enviar:
 - `cotizar` - Solicitar cotización
 - (foto) - Enviar imagen para diagnóstico
 
-### Ejemplos de conversación
+### Cambiar de modelo de IA
 
-**Agendar cita:**
-```
-Cliente: cita 25/02 10:00 cambio de aceite
-Bot: ✅ Cita registrada para el 25/02 a las 10:00. Te confirmamos en breve.
-```
+Edita `.env`:
 
-**Consultar estado:**
-```
-Cliente: estado
-Bot: 🔧 *Estado de tu vehículo*
-Vehículo: Honda Civic 2020
-Estado: En diagnóstico
-ETA: 2 horas
+```bash
+# Opciones económicas
+LLM_MODEL=google/gemini-flash-1.5
+
+# Opciones de calidad
+LLM_MODEL=openai/gpt-4o-mini
+LLM_MODEL=anthropic/claude-3-haiku
+
+# Sin reiniciar el bot, solo recarga la config
 ```
 
-**Con IA habilitada:**
-```
-Cliente: Mi carro hace un ruido raro al frenar
-Bot: 🔧 Entiendo tu preocupación. Los ruidos al frenar pueden indicar varias cosas, desde balatas desgastadas hasta problemas en los discos de freno. Para diagnosticarlo correctamente, uno de nuestros mecánicos necesita revisar el vehículo. ¿Puedes traerlo esta semana?
-```
+## Modelos recomendados
+
+| Modelo | Costo/M tokens | Ideal para |
+|--------|----------------|------------|
+| `google/gemini-flash-1.5` | $0.075 | Alto volumen, muy económico |
+| `openai/gpt-4o-mini` | $0.15 | Balance costo/calidad |
+| `meta-llama/llama-3.1-70b` | $0.59 | Calidad alta, precio razonable |
+| `anthropic/claude-3-haiku` | $0.25 | Buen contexto, rápido |
+
+## Costos estimados
+
+| Componente | Costo mensual |
+|------------|---------------|
+| VPS (1 CPU, 1GB RAM) | $5-10 |
+| OpenRouter (~500 req/día con gemini-flash) | $2-5 |
+| **Total** | **$7-15** |
 
 ## Arquitectura
 
@@ -110,21 +136,12 @@ taller-mecanico/
 ├── cmd/taller-bot/      # Entry point
 ├── pkg/
 │   ├── waclient/        # Cliente WhatsApp (whatsmeow)
-│   ├── llm/             # Cliente OpenAI
+│   ├── llm/             # Cliente OpenRouter
 │   └── models/          # Modelos de datos
-├── internal/
-│   └── config/          # Configuración
+├── internal/config/     # Configuración
 ├── data/                # SQLite + fotos
 └── install.sh           # Script de instalación
 ```
-
-## Costos estimados
-
-| Componente | Costo mensual |
-|------------|---------------|
-| VPS (1 CPU, 1GB RAM) | $5-10 |
-| OpenAI GPT-4o Mini (500 req/día) | $5-10 |
-| **Total** | **$10-20** |
 
 ## Roadmap
 
@@ -148,8 +165,8 @@ MIT License - ver [LICENSE](LICENSE) para detalles.
 
 ## Soporte
 
-- Abre un [issue](https://github.com/tuuser/taller-mecanico/issues) para bugs
-- Discusiones en [GitHub Discussions](https://github.com/tuuser/taller-mecanico/discussions)
+- Abre un [issue](https://github.com/eortizs/taller-mecanico/issues) para bugs
+- Discusiones en [GitHub Discussions](https://github.com/eortizs/taller-mecanico/discussions)
 
 ---
 

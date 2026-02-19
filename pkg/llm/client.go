@@ -11,25 +11,27 @@ import (
 // Config configuración del cliente LLM
 type Config struct {
 	Enabled     bool
-	Provider    string
 	Model       string
-	APIKey      string
 	MaxTokens   int
 	Temperature float64
 }
 
-// Client cliente LLM
+// Client cliente LLM usando OpenRouter
 type Client struct {
-	config   Config
-	client   *openai.Client
+	config       Config
+	client       *openai.Client
 	systemPrompt string
 }
 
-// New crea un nuevo cliente LLM
+// New crea un nuevo cliente LLM usando OpenRouter
 func New(cfg Config) *Client {
+	// Configurar cliente OpenRouter (API compatible con OpenAI)
+	config := openai.DefaultConfig(os.Getenv("OPENROUTER_API_KEY"))
+	config.BaseURL = "https://openrouter.ai/api/v1"
+
 	return &Client{
 		config: cfg,
-		client: openai.NewClient(cfg.APIKey),
+		client: openai.NewClientWithConfig(config),
 		systemPrompt: `Eres el asistente virtual de un taller mecánico.
 
 Tu trabajo es ayudar a clientes con:
@@ -67,14 +69,14 @@ func (c *Client) Respond(ctx context.Context, userMessage string) (string, error
 	}
 
 	resp, err := c.client.CreateChatCompletion(ctx, openai.ChatCompletionRequest{
-		Model:       c.config.Model,
+		Model:       c.config.Model, // ej: "openai/gpt-4o-mini"
 		Messages:    messages,
 		MaxTokens:   c.config.MaxTokens,
 		Temperature: float32(c.config.Temperature),
 	})
 
 	if err != nil {
-		return "", fmt.Errorf("error LLM: %w", err)
+		return "", fmt.Errorf("error OpenRouter: %w", err)
 	}
 
 	if len(resp.Choices) == 0 {
@@ -111,7 +113,7 @@ func (c *Client) RespondWithContext(ctx context.Context, userMessage string, con
 	})
 
 	if err != nil {
-		return "", fmt.Errorf("error LLM: %w", err)
+		return "", fmt.Errorf("error OpenRouter: %w", err)
 	}
 
 	return resp.Choices[0].Message.Content, nil

@@ -28,12 +28,10 @@ type WhatsAppConfig struct {
 	Whitelist        []string `yaml:"whitelist"`
 }
 
-// LLMConfig configuración de LLM
+// LLMConfig configuración de LLM via OpenRouter
 type LLMConfig struct {
 	Enabled     bool    `yaml:"enabled"`
-	Provider    string  `yaml:"provider"`
 	Model       string  `yaml:"model"`
-	APIKey      string  `yaml:"api_key"`
 	MaxTokens   int     `yaml:"max_tokens"`
 	Temperature float64 `yaml:"temperature"`
 }
@@ -54,8 +52,7 @@ func Load() Config {
 		},
 		LLM: LLMConfig{
 			Enabled:     false,
-			Provider:    "openai",
-			Model:       "gpt-4o-mini",
+			Model:       "openai/gpt-4o-mini",
 			MaxTokens:   500,
 			Temperature: 0.7,
 		},
@@ -70,8 +67,7 @@ func Load() Config {
 	if v := os.Getenv("APP_NAME"); v != "" {
 		cfg.App.Name = v
 	}
-	if v := os.Getenv("OPENAI_API_KEY"); v != "" {
-		cfg.LLM.APIKey = v
+	if v := os.Getenv("OPENROUTER_API_KEY"); v != "" {
 		cfg.LLM.Enabled = true
 	}
 	if v := os.Getenv("LLM_MODEL"); v != "" {

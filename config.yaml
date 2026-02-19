@@ -10,8 +10,8 @@ whatsapp:
 
 llm:
   enabled: false
-  provider: "openai"
-  model: "gpt-4o-mini"
-  api_key: ""
+  # Modelo via OpenRouter (https://openrouter.ai/models)
+  # Una sola API key para múltiples proveedores
+  model: "openai/gpt-4o-mini"
   max_tokens: 500
   temperature: 0.7
