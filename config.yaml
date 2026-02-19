@@ -1,0 +1,17 @@
+app:
+  name: "Taller Mecánico Bot"
+  timezone: "America/Mexico_City"
+
+whatsapp:
+  db_path: "./data/whatsapp.db"
+  auto_reconnect: true
+  whitelist_enabled: false
+  whitelist: []
+
+llm:
+  enabled: false
+  provider: "openai"
+  model: "gpt-4o-mini"
+  api_key: ""
+  max_tokens: 500
+  temperature: 0.7
